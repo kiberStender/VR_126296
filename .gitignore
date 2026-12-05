@@ -23,4 +23,22 @@
 # virtual machine crash logs, see http://www.java.com/en/download/help/error_hotspot.xml
 hs_err_pid*
 replay_pid*
+# Maven build output and local wrapper files (if used later)
+target/
+.mvn/wrapper/maven-wrapper.jar
+mvnw
+mvnw.cmd
 
+# VSCodium & Eclipse JDT Language Server metadata
+.vscode/*
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+!.vscode/extensions.json
+.classpath
+.project
+.settings/
+
+# OS & temporary files
+*~
+.DS_Store
