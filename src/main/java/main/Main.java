@@ -20,13 +20,10 @@ public class Main implements CommandLineRunner {
 
     @Override
     public void run(String... args) {
-        String target = List.of(args)
-                .headOption()
-                .filter(name -> !name.isBlank())
-                .getOrElse("Fellow JVM Goblin");
+        String target =
+                List.of(args).headOption().filter(name -> !name.isBlank()).getOrElse("Fellow JVM Goblin");
 
-        String greeting = buildSillyGreeting(target)
-                .getOrElse("Beep boop. Greetings failed successfully.");
+        String greeting = buildSillyGreeting(target).getOrElse("Beep boop. Greetings failed successfully.");
 
         log.info(greeting);
     }
