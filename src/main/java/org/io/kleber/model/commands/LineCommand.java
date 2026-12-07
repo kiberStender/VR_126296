@@ -5,6 +5,7 @@ import io.vavr.collection.Seq;
 import io.vavr.control.Either;
 import org.io.kleber.model.exceptions.CommandException;
 import org.io.kleber.model.exceptions.LineCommandWrongParameterException;
+import org.io.kleber.model.exceptions.NonOrthogonalLineCommandException;
 
 public record LineCommand(int x1, int y1, int x2, int y2) implements ActionCanvasCommand {
 
@@ -17,7 +18,14 @@ public record LineCommand(int x1, int y1, int x2, int y2) implements ActionCanva
                     .combine(Utils.parseIntParam("y1", args[3]))
                     .combine(Utils.parseIntParam("y2", args[4]))
                     .ap(LineCommand::new)
-                    .fold(Either::left, Either::right);
+                    .toEither()
+                    .flatMap(LineCommand::validateLine);
         }
+    }
+
+    private static Either<Seq<CommandException>, CanvasCommand> validateLine(LineCommand lc) {
+        if (lc.x1() != lc.x2() && lc.y1() != lc.y2()) {
+            return Either.left(List.of(new NonOrthogonalLineCommandException()));
+        } else return Either.right(lc);
     }
 }

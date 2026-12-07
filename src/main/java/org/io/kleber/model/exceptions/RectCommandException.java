@@ -1,3 +1,4 @@
 package org.io.kleber.model.exceptions;
 
-public sealed class RectCommandException extends CommandException permits RectCommandWrongParameterException {}
+public sealed class RectCommandException extends CommandException
+        permits OutOfBoundsRectCommandException, RectCommandWrongParameterException {}

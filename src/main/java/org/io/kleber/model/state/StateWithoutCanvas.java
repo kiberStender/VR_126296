@@ -2,7 +2,6 @@ package org.io.kleber.model.state;
 
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
-import org.io.kleber.model.Canvas;
 import org.io.kleber.model.commands.ActionCanvasCommand;
 import org.io.kleber.model.commands.CreateCanvasCommand;
 
@@ -14,7 +13,9 @@ public final class StateWithoutCanvas implements State {
         return switch (command) {
             case CreateCanvasCommand c -> {
                 log.info("Creating canvas");
-                yield new StateWithCanvas(new Canvas(c.width(), c.height()));
+                StateWithCanvas nState = StateWithCanvas.of(c.width(), c.height());
+                log.info("\n{}", nState.render());
+                yield nState;
             }
             default -> {
                 log.error("Invalid command: [{}]\nType H for help", command);
