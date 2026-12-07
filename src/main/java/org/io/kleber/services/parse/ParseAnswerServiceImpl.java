@@ -19,6 +19,7 @@ public final class ParseAnswerServiceImpl implements ParseAnswerService {
             case "L" -> LineCommand.of(parts);
             case "R" -> RectCommand.of(parts);
             case "B" -> BucketCommand.of(parts);
+            case "H" -> HelpCommand.of();
             default -> Either.left(List.of(new UnknownCommand(answer)));
         };
     }

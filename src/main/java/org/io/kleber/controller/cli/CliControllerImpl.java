@@ -2,15 +2,16 @@ package org.io.kleber.controller.cli;
 
 import io.reactivex.rxjava3.core.Completable;
 import io.reactivex.rxjava3.core.Flowable;
-import io.vavr.Function1;
 import io.vavr.collection.Seq;
 import io.vavr.control.Try;
 import java.nio.charset.StandardCharsets;
 import java.util.Scanner;
+import java.util.function.Function;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.io.kleber.model.commands.ActionCanvasCommand;
 import org.io.kleber.model.commands.CanvasCommand;
+import org.io.kleber.model.commands.HelpCommand;
 import org.io.kleber.model.exceptions.CommandException;
 import org.io.kleber.model.state.State;
 import org.io.kleber.model.state.StateWithoutCanvas;
@@ -52,19 +53,25 @@ public class CliControllerImpl implements CliController {
     }
 
     private State handle(State prev, String line) {
-        return parseAnswerService.parseAnswer(line).fold(processException(prev), runCommand(prev));
+        return parseAnswerService.parseAnswer(line).fold(this.processException(prev), this.runCommand(prev));
     }
 
-    private Function1<Seq<CommandException>, State> processException(State state) {
+    private Function<Seq<CommandException>, State> processException(State state) {
         return exceptions -> {
-            log.error(exceptions.map(CommandException::getMessage).mkString(","));
+            log.error(
+                    "{}\nType H to know the available commands",
+                    exceptions.map(CommandException::getMessage).mkString(","));
             return state;
         };
     }
 
-    private Function1<CanvasCommand, State> runCommand(State state) {
+    private Function<CanvasCommand, State> runCommand(State state) {
         return command -> switch (command) {
             case ActionCanvasCommand a -> state.handle(a);
+            case HelpCommand ignored -> {
+                log.info(state.commandList());
+                yield state;
+            }
         };
     }
 
