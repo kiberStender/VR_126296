@@ -6,7 +6,7 @@ import io.vavr.control.Either;
 import org.io.kleber.model.exceptions.CommandException;
 import org.io.kleber.model.exceptions.RectCommandWrongParameterException;
 
-public record RectCommand(int x1, int y1, int x2, int y2) implements CanvasCommand {
+public record RectCommand(int x1, int y1, int x2, int y2) implements ActionCanvasCommand {
 
     public static Either<Seq<CommandException>, CanvasCommand> of(String[] args) {
         if (args.length != 5 || !"R".equalsIgnoreCase(args[0]))

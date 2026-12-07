@@ -6,7 +6,7 @@ import io.vavr.control.Either;
 import org.io.kleber.model.exceptions.CommandException;
 import org.io.kleber.model.exceptions.CreateCommandWrongParamNumberException;
 
-public record CreateCanvasCommand(int width, int height) implements CanvasCommand {
+public record CreateCanvasCommand(int width, int height) implements ActionCanvasCommand {
 
     public static Either<Seq<CommandException>, CanvasCommand> of(String[] args) {
         if (args.length != 3 || !"C".equalsIgnoreCase(args[0]))
