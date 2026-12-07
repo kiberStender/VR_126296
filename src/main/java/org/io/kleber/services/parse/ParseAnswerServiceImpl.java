@@ -6,7 +6,9 @@ import io.vavr.control.Either;
 import org.io.kleber.model.commands.*;
 import org.io.kleber.model.exceptions.CommandException;
 import org.io.kleber.model.exceptions.UnknownCommand;
+import org.springframework.stereotype.Service;
 
+@Service
 public final class ParseAnswerServiceImpl implements ParseAnswerService {
     @Override
     public Either<Seq<CommandException>, CanvasCommand> parseAnswer(String answer) {

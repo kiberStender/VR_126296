@@ -1,13 +1,9 @@
 package org.io.kleber.model.state;
 
-import io.vavr.collection.Seq;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.io.kleber.model.Canvas;
 import org.io.kleber.model.commands.*;
-import org.io.kleber.model.exceptions.CommandException;
-import org.io.kleber.services.parse.ParseAnswerService;
-import org.io.kleber.services.parse.ParseAnswerServiceImpl;
 
 public final class StateWithCanvas implements State {
     private static final String COMMAND_LIST = """
@@ -19,7 +15,6 @@ public final class StateWithCanvas implements State {
             | B x y c | Command to create a bucket where c is the character that will fill it |
             """;
     private static final Logger log = LogManager.getLogger(StateWithCanvas.class);
-    private final ParseAnswerService parseAnswerService = new ParseAnswerServiceImpl();
     final Canvas canvas;
 
     StateWithCanvas(Canvas canvas) {
@@ -27,21 +22,17 @@ public final class StateWithCanvas implements State {
     }
 
     @Override
-    public State handle(String answer) {
-        return parseAnswerService.parseAnswer(answer).fold(this::processException, this::runCommand);
+    public State handle(ActionCanvasCommand command) {
+        return runCommand(command);
     }
 
-    private State processException(Seq<CommandException> exceptions) {
-        log.error(exceptions.map(CommandException::getMessage).mkString(","));
-        return this;
+    @Override
+    public String commandList() {
+        return COMMAND_LIST;
     }
 
-    private State runCommand(CanvasCommand command) {
+    private State runCommand(ActionCanvasCommand command) {
         return switch (command) {
-            case QuitCommand ignored -> {
-                log.info("Quitting");
-                yield this;
-            }
             case CreateCanvasCommand ignored -> {
                 log.info("Canvas is already created");
                 yield this;
