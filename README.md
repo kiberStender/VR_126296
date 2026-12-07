@@ -74,3 +74,10 @@ enter command: B 10 3 o
 ----------------------
 ```
 enter command: Q
+
+## How to run
+
+Just run the command
+```bash
+mvn clean spring-boot:run -Dspring-boot.run.arguments="Kiber"
+```
