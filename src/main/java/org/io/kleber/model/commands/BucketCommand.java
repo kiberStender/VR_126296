@@ -6,7 +6,7 @@ import io.vavr.control.Either;
 import org.io.kleber.model.exceptions.BucketCommandWrongParameterException;
 import org.io.kleber.model.exceptions.CommandException;
 
-public record BucketCommand(int x, int y, char c) implements CanvasCommand, ActionCanvasCommand {
+public record BucketCommand(int x, int y, char c) implements ActionCanvasCommand {
 
     public static Either<Seq<CommandException>, CanvasCommand> of(String[] args) {
         if (args.length != 4 || !"B".equalsIgnoreCase(args[0]))
