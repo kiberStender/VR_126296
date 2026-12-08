@@ -58,9 +58,7 @@ public class CliControllerImpl implements CliController {
 
     private Function<Seq<CommandException>, State> processException(State state) {
         return exceptions -> {
-            log.error(
-                    "{}\nType H to know the available commands",
-                    exceptions.map(CommandException::getMessage).mkString(","));
+            log.error(exceptions.map(CommandException::getMessage).mkString(","));
             return state;
         };
     }
