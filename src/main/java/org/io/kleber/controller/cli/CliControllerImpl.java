@@ -67,7 +67,17 @@ public class CliControllerImpl implements CliController {
 
     private Function<CanvasCommand, State> runCommand(State state) {
         return command -> switch (command) {
-            case ActionCanvasCommand a -> state.handle(a);
+            case ActionCanvasCommand a ->
+                state.handle(a)
+                        .fold(
+                                exception -> {
+                                    log.error(exception.getMessage(), exception);
+                                    return state;
+                                },
+                                nState -> {
+                                    log.info("\n{}", nState.render());
+                                    return nState;
+                                });
             case HelpCommand ignored -> {
                 log.info(state.commandList());
                 yield state;

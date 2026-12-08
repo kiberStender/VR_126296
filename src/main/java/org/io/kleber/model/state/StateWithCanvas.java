@@ -1,13 +1,13 @@
 package org.io.kleber.model.state;
 
 import io.vavr.collection.Array;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
+import io.vavr.control.Either;
 import org.io.kleber.model.Canvas;
 import org.io.kleber.model.commands.*;
+import org.io.kleber.model.exceptions.CanvasAlreadyCreatedCreateCommandException;
+import org.io.kleber.model.exceptions.CommandException;
 
 public final class StateWithCanvas implements State {
-    private static final Logger log = LogManager.getLogger(StateWithCanvas.class);
     private final Canvas canvas;
 
     StateWithCanvas(Canvas canvas) {
@@ -15,46 +15,15 @@ public final class StateWithCanvas implements State {
     }
 
     @Override
-    public State handle(ActionCanvasCommand command) {
-        return switch (command) {
-            case CreateCanvasCommand ignored -> {
-                log.info("Canvas is already created");
-                yield this;
-            }
-            case LineCommand lc ->
-                canvas.drawLine(lc.x1(), lc.y1(), lc.x2(), lc.y2())
-                        .fold(
-                                error -> {
-                                    log.error(error.getMessage(), error);
-                                    return this;
-                                },
-                                nCanvas -> {
-                                    log.info("\n{}", nCanvas.render());
-                                    return new StateWithCanvas(nCanvas);
-                                });
-            case RectCommand rc ->
-                canvas.drawRect(rc.x1(), rc.y1(), rc.x2(), rc.y2())
-                        .fold(
-                                error -> {
-                                    log.error(error.getMessage(), error);
-                                    return this;
-                                },
-                                nCanvas -> {
-                                    log.info("\n{}", nCanvas.render());
-                                    return new StateWithCanvas(nCanvas);
-                                });
-            case BucketCommand bc ->
-                canvas.bucketFill(bc.x(), bc.y(), bc.c())
-                        .fold(
-                                error -> {
-                                    log.error(error.getMessage(), error);
-                                    return this;
-                                },
-                                nCanvas -> {
-                                    log.info("\n{}", nCanvas.render());
-                                    return new StateWithCanvas(nCanvas);
-                                });
-        };
+    public Either<CommandException, State> handle(ActionCanvasCommand command) {
+        return (switch (command) {
+                    case CreateCanvasCommand ignored ->
+                        Either.<CommandException, Canvas>left(new CanvasAlreadyCreatedCreateCommandException());
+                    case LineCommand lc -> canvas.drawLine(lc.x1(), lc.y1(), lc.x2(), lc.y2());
+                    case RectCommand rc -> canvas.drawRect(rc.x1(), rc.y1(), rc.x2(), rc.y2());
+                    case BucketCommand bc -> canvas.bucketFill(bc.x(), bc.y(), bc.c());
+                })
+                .map(StateWithCanvas::new);
     }
 
     @Override
@@ -69,6 +38,7 @@ public final class StateWithCanvas implements State {
             """;
     }
 
+    @Override
     public String render() {
         return canvas.render();
     }

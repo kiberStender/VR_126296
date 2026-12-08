@@ -9,6 +9,6 @@ public final class UnknownCommand extends CommandException {
 
     @Override
     public String getMessage() {
-        return "Unknown command: " + command;
+        return String.format("Invalid command: [%s]\nType H for help", command);
     }
 }
