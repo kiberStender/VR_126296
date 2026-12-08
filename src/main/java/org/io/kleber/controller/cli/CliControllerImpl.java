@@ -53,7 +53,7 @@ public class CliControllerImpl implements CliController {
     }
 
     private State handle(State prev, String line) {
-        return parseAnswerService.parseAnswer(line).fold(this.processException(prev), this.runCommand(prev));
+        return parseAnswerService.parseAnswer(line).fold(processException(prev), runCommand(prev));
     }
 
     private Function<Seq<CommandException>, State> processException(State state) {
