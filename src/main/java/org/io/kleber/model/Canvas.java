@@ -11,9 +11,6 @@ import org.io.kleber.model.exceptions.*;
 
 public record Canvas(int width, int height, Array<Array<Character>> grid) {
     public Either<CommandException, Canvas> drawLine(int x1, int y1, int x2, int y2) {
-        if (!inBounds(x1, y1) || !inBounds(x2, y2)) {
-            return Either.left(new OutOfBoundsLineCommandException(width, height));
-        }
         int startX = Math.min(x1, x2);
         int endX = Math.max(x1, x2);
         int startY = Math.min(y1, y2);
@@ -29,9 +26,6 @@ public record Canvas(int width, int height, Array<Array<Character>> grid) {
     }
 
     public Either<CommandException, Canvas> drawRect(int x1, int y1, int x2, int y2) {
-        if (!inBounds(x1, y1) || !inBounds(x2, y2)) {
-            return Either.left(new OutOfBoundsRectCommandException(width, height));
-        }
         int left = Math.min(x1, x2);
         int right = Math.max(x1, x2);
         int top = Math.min(y1, y2);
@@ -45,9 +39,6 @@ public record Canvas(int width, int height, Array<Array<Character>> grid) {
     }
 
     public Either<CommandException, Canvas> bucketFill(int x, int y, char color) {
-        if (!inBounds(x, y)) {
-            return Either.left(new OutOfBoundsBucketCommandException(x, y));
-        }
         char targetColor = cellAt(grid, x, y);
         if (targetColor == color) {
             return Either.right(this);

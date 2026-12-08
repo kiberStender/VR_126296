@@ -1,17 +1,26 @@
 package org.io.kleber.model.state;
 
 import io.vavr.collection.Array;
+import io.vavr.collection.Seq;
 import io.vavr.control.Either;
 import org.io.kleber.model.Canvas;
 import org.io.kleber.model.commands.*;
 import org.io.kleber.model.exceptions.CanvasAlreadyCreatedCreateCommandException;
 import org.io.kleber.model.exceptions.CommandException;
+import org.io.kleber.services.parse.ParseAnswerService;
+import org.io.kleber.services.parse.ParseAnswerServiceWithCanvas;
 
 public final class StateWithCanvas implements State {
     private final Canvas canvas;
+    private final ParseAnswerService parseAnswerService;
 
-    StateWithCanvas(Canvas canvas) {
+    StateWithCanvas(Canvas canvas, ParseAnswerService parseAnswerService) {
         this.canvas = canvas;
+        this.parseAnswerService = parseAnswerService;
+    }
+
+    public Either<Seq<CommandException>, CanvasCommand> parseAnswer(String answer) {
+        return parseAnswerService.parseAnswer(answer);
     }
 
     @Override
@@ -23,7 +32,7 @@ public final class StateWithCanvas implements State {
                     case RectCommand rc -> canvas.drawRect(rc.x1(), rc.y1(), rc.x2(), rc.y2());
                     case BucketCommand bc -> canvas.bucketFill(bc.x(), bc.y(), bc.c());
                 })
-                .map(StateWithCanvas::new);
+                .map(nCanvas -> new StateWithCanvas(nCanvas, parseAnswerService));
     }
 
     @Override
@@ -46,6 +55,8 @@ public final class StateWithCanvas implements State {
     static StateWithCanvas of(int width, int height) {
         Array<Character> blankRow = Array.fill(width, ' ');
         Array<Array<Character>> blankGrid = Array.fill(height, blankRow);
-        return new StateWithCanvas(new Canvas(width, height, blankGrid));
+        Canvas canvas = new Canvas(width, height, blankGrid);
+        ParseAnswerService parseAnswerService = new ParseAnswerServiceWithCanvas(canvas);
+        return new StateWithCanvas(canvas, parseAnswerService);
     }
 }

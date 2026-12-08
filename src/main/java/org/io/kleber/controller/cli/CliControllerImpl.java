@@ -15,18 +15,12 @@ import org.io.kleber.model.commands.HelpCommand;
 import org.io.kleber.model.exceptions.CommandException;
 import org.io.kleber.model.state.State;
 import org.io.kleber.model.state.StateWithoutCanvas;
-import org.io.kleber.services.parse.ParseAnswerService;
 import org.reactivestreams.Publisher;
 import org.springframework.stereotype.Component;
 
 @Component
 public class CliControllerImpl implements CliController {
     private static final Logger log = LogManager.getLogger(CliControllerImpl.class);
-    private final ParseAnswerService parseAnswerService;
-
-    public CliControllerImpl(ParseAnswerService parseAnswerService) {
-        this.parseAnswerService = parseAnswerService;
-    }
 
     @Override
     public Completable process() {
@@ -49,11 +43,11 @@ public class CliControllerImpl implements CliController {
                 .map(String::trim)
                 .filter(line -> !line.isEmpty())
                 .takeWhile(line -> !"Q".equalsIgnoreCase(line))
-                .scan(new StateWithoutCanvas(), this::handle);
+                .scan(StateWithoutCanvas.of(), this::handle);
     }
 
     private State handle(State prev, String line) {
-        return parseAnswerService.parseAnswer(line).fold(processException(prev), runCommand(prev));
+        return prev.parseAnswer(line).fold(processException(prev), runCommand(prev));
     }
 
     private Function<Seq<CommandException>, State> processException(State state) {

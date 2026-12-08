@@ -5,6 +5,6 @@ import io.vavr.control.Either;
 import org.io.kleber.model.commands.CanvasCommand;
 import org.io.kleber.model.exceptions.CommandException;
 
-public sealed interface ParseAnswerService permits ParseAnswerServiceImpl {
+public sealed interface ParseAnswerService permits ParseAnswerServiceWithoutCanvas, ParseAnswerServiceWithCanvas {
     Either<Seq<CommandException>, CanvasCommand> parseAnswer(String answer);
 }
