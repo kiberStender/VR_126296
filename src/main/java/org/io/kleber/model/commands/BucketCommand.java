@@ -10,7 +10,7 @@ public record BucketCommand(int x, int y, char c) implements ActionCanvasCommand
 
     public static Either<Seq<CommandException>, CanvasCommand> of(String[] args) {
         if (args.length != 4 || !"B".equalsIgnoreCase(args[0]))
-            return Either.left(List.of(new BucketCommandWrongParameterException()));
+            return Either.left(List.of(new BucketCommandWrongParameterException(args)));
         else {
             return Utils.parseIntParam("x", args[1])
                     .combine(Utils.parseIntParam("y", args[2]))
