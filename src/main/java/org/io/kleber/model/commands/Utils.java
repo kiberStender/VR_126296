@@ -1,5 +1,6 @@
 package org.io.kleber.model.commands;
 
+import io.vavr.Function2;
 import io.vavr.control.Try;
 import io.vavr.control.Validation;
 import org.io.kleber.model.exceptions.BucketCommandWrongCharException;
@@ -23,5 +24,9 @@ class Utils {
             return Validation.invalid(new BucketCommandWrongCharException(
                     "'" + name + "' must be a valid character, got: '" + token + "'"));
         } else return Validation.valid(tokens[0]);
+    }
+
+    static Function2<Integer, Integer, Boolean> inBounds(int width, int height) {
+        return (x, y) -> x >= 1 && x <= width && y >= 1 && y <= height;
     }
 }

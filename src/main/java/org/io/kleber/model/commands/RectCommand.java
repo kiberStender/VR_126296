@@ -26,7 +26,7 @@ public record RectCommand(int x1, int y1, int x2, int y2) implements ActionCanva
 
     private static Function<RectCommand, Either<Seq<CommandException>, CanvasCommand>> validateRect(
             int width, int height) {
-        Function2<Integer, Integer, Boolean> isInBounds = inBounds(width, height);
+        Function2<Integer, Integer, Boolean> isInBounds = Utils.inBounds(width, height);
 
         return rectCommand -> {
             if (!isInBounds.apply(rectCommand.x1, rectCommand.y1)
@@ -34,9 +34,5 @@ public record RectCommand(int x1, int y1, int x2, int y2) implements ActionCanva
                 return Either.left(List.of(new OutOfBoundsRectCommandException(width, height)));
             } else return Either.right(rectCommand);
         };
-    }
-
-    private static Function2<Integer, Integer, Boolean> inBounds(int width, int height) {
-        return (x, y) -> x >= 1 && x <= width && y >= 1 && y <= height;
     }
 }
