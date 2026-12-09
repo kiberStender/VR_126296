@@ -77,7 +77,18 @@ enter command: Q
 
 ## How to run
 
-Just run the command
+Run the command
 ```bash
-mvn clean spring-boot:run -Dspring-boot.run.arguments="Kiber"
+mvn clean spring-boot:run
 ```
+
+# How to run the tests
+
+Run the command
+```bash
+mvn test
+```
+
+Disclaimer: Canvas calculations made with the help of Ai
+
+Disclaimer 1: Tests written with the help of AI
