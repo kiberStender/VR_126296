@@ -25,16 +25,12 @@ public record BucketCommand(int x, int y, char c) implements ActionCanvasCommand
 
     private static Function<BucketCommand, Either<Seq<CommandException>, CanvasCommand>> validateBucket(
             int width, int height) {
-        Function2<Integer, Integer, Boolean> isInBounds = inBounds(width, height);
+        Function2<Integer, Integer, Boolean> isInBounds = Utils.inBounds(width, height);
 
         return bucketCommand -> {
             if (!isInBounds.apply(bucketCommand.x, bucketCommand.y)) {
                 return Either.left(List.of(new OutOfBoundsBucketCommandException(bucketCommand.x, bucketCommand.y)));
             } else return Either.right(bucketCommand);
         };
-    }
-
-    private static Function2<Integer, Integer, Boolean> inBounds(int width, int height) {
-        return (x, y) -> x >= 1 && x <= width && y >= 1 && y <= height;
     }
 }

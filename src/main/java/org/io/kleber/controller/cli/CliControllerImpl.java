@@ -79,6 +79,7 @@ public class CliControllerImpl implements CliController {
 
     private Flowable<String> emit(Scanner scanner) {
         return Flowable.generate(emitter -> {
+            System.out.println("Type H for help");
             System.out.println("enter command:");
             if (!scanner.hasNextLine()) {
                 emitter.onComplete();

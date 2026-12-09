@@ -26,13 +26,9 @@ public record LineCommand(int x1, int y1, int x2, int y2) implements ActionCanva
         }
     }
 
-    private static Function2<Integer, Integer, Boolean> inBounds(int width, int height) {
-        return (x, y) -> x >= 1 && x <= width && y >= 1 && y <= height;
-    }
-
     private static Function<LineCommand, Either<Seq<CommandException>, CanvasCommand>> validateLine(
             int width, int height) {
-        Function2<Integer, Integer, Boolean> isInBounds = inBounds(width, height);
+        Function2<Integer, Integer, Boolean> isInBounds = Utils.inBounds(width, height);
 
         return lc -> {
             if (lc.x1() != lc.x2() && lc.y1() != lc.y2()) {
