@@ -9,7 +9,12 @@ import org.io.kleber.model.exceptions.NaNException;
 class Utils {
     static Validation<CommandException, Integer> parseIntParam(String name, String token) {
         return Try.of(() -> Integer.parseInt(token))
-                .toValidation(() -> new NaNException("'" + name + "' must be a valid integer, got: '" + token + "'"));
+                .flatMap(value -> {
+                    if (value > 0) return Try.success(value);
+                    else return Try.failure(new Exception("0 or negative"));
+                })
+                .toValidation(() ->
+                        new NaNException("'" + name + "' must be a valid integer bigger than 0, got: '" + token + "'"));
     }
 
     static Validation<CommandException, Character> parseCharParam(String name, String token) {
